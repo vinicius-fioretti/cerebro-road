@@ -153,6 +153,12 @@ td .who{font-family:var(--mono);font-size:12.5px;color:var(--accent);font-weight
 
 .callout{border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:0 11px 11px 0;padding:15px 19px;margin:16px 0 0}
 .callout p{margin:0;font-size:14.5px}
+.phases{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0}
+.phase{background:var(--surface);border:1px solid var(--line);border-radius:11px;padding:16px 18px}
+.phase .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin-bottom:5px}
+.phase h3{font-family:var(--serif);font-size:17px;margin:0 0 6px;font-weight:600;line-height:1.2}
+.phase p{font-size:13.5px;color:var(--ink-soft);margin:0;line-height:1.45}
+@media (max-width:720px){.phases{grid-template-columns:1fr}}
 
 footer{margin-top:56px;padding-top:22px;border-top:1px solid var(--line);font-size:12.5px;color:var(--muted)}
 footer .mono{font-family:var(--mono);font-size:11px;letter-spacing:.04em}
@@ -229,9 +235,9 @@ footer p{margin:0 0 8px}
           <div class="node"><div class="t">Rotinas e agentes por área</div><div class="s">financeiro, performance, operação…</div></div>
         </div>
       </div>
-      <p class="dg-cap">Cada líder tem seu agente. Todos escrevem no mesmo cérebro. Dele nasce o agente da empresa, que coordena as rotinas por área.</p>
+      <p class="dg-cap">No futuro, líderes podem ter interfaces ou agentes de apoio conectados ao mesmo Segundo Cérebro. Mas o começo recomendado é um agente corporativo central, com skills, crons e subagentes por demanda.</p>
     </div>
-    <p style="font-size:13.5px;color:var(--muted);margin:0">É assim que Bruno desenha o modelo nas aulas: cada líder com seu agente, todos alimentando um cérebro comum, e a empresa ganhando um agente central que enxerga o todo.</p>
+    <p style="font-size:13.5px;color:var(--muted);margin:0">É assim que Bruno desenha o modelo nas aulas: várias frentes alimentam um cérebro comum, e a empresa ganha um agente central que enxerga o todo.</p>
   </section>
 
   <section id="aulas">
@@ -479,6 +485,23 @@ footer p{margin:0 0 8px}
           <tr><td class="who">Vinicius</td><td>Dono do sistema e da arquitetura.</td><td>Aprova mudança estrutural e skills críticas.</td></tr>
         </tbody>
       </table>
+    </div>
+    <div class="phases" aria-label="Fases de implantação do Hermes na Road">
+      <div class="phase">
+        <div class="k">Fase 1</div>
+        <h3>O agente enxerga a empresa</h3>
+        <p>Organiza contexto, fontes, clientes, pessoas, rotinas e memória.</p>
+      </div>
+      <div class="phase">
+        <div class="k">Fase 2</div>
+        <h3>O agente ajuda na operação</h3>
+        <p>Usa skills, crons e subagentes para apoiar entregas e alertas.</p>
+      </div>
+      <div class="phase">
+        <div class="k">Fase 3</div>
+        <h3>O agente orquestra</h3>
+        <p>Coordena rotinas, agentes por área e decisões com mais autonomia.</p>
+      </div>
     </div>
     <div class="callout">
       <p><strong>Por onde começamos:</strong> 1 agente corporativo (o “Roadzinho Executivo”), mais subagentes e rotinas. Só criar agentes permanentes por área quando houver uso recorrente e um dono claro, no máximo 3 no médio prazo (Executivo, Dados e Controle, Operações e Clientes). Primeiro o agente <strong>enxerga</strong> a empresa, depois <strong>automatiza</strong> uma área, por fim <strong>orquestra</strong> tudo.</p>
