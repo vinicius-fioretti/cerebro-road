@@ -1,0 +1,493 @@
+<title>Construindo meu primeiro agente · Guia de Acompanhamento</title>
+<style>
+:root{
+  --paper:#F4F6F5; --surface:#FFFFFF; --ink:#17242A; --ink-soft:#3C4C52;
+  --muted:#66757B; --line:#DCE2E1; --line-soft:#E8ECEB;
+  --accent:#0E7C6B; --accent-soft:#0E7C6B18; --grid:#17242A0d;
+  --amber:#B7791F; --amber-bg:#B7791F1c; --plan:#3667A6; --plan-bg:#3667A614;
+  --serif:Georgia,'Iowan Old Style','Times New Roman',serif;
+  --sans:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;
+  --mono:ui-monospace,'SF Mono','Cascadia Code',Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --paper:#0E1618; --surface:#141F22; --ink:#E7ECEA; --ink-soft:#B9C4C2;
+    --muted:#849396; --line:#273436; --line-soft:#1E2A2D;
+    --accent:#3FB8A2; --accent-soft:#3FB8A222; --grid:#E7ECEA0a;
+    --amber:#D8A64A; --amber-bg:#D8A64A1e; --plan:#6E9AD6; --plan-bg:#6E9AD618;
+  }
+}
+:root[data-theme="light"]{
+  --paper:#F4F6F5; --surface:#FFFFFF; --ink:#17242A; --ink-soft:#3C4C52;
+  --muted:#66757B; --line:#DCE2E1; --line-soft:#E8ECEB; --accent:#0E7C6B;
+  --accent-soft:#0E7C6B18; --grid:#17242A0d; --amber:#B7791F; --amber-bg:#B7791F1c;
+  --plan:#3667A6; --plan-bg:#3667A614;
+}
+:root[data-theme="dark"]{
+  --paper:#0E1618; --surface:#141F22; --ink:#E7ECEA; --ink-soft:#B9C4C2;
+  --muted:#849396; --line:#273436; --line-soft:#1E2A2D; --accent:#3FB8A2;
+  --accent-soft:#3FB8A222; --grid:#E7ECEA0a; --amber:#D8A64A; --amber-bg:#D8A64A1e;
+  --plan:#6E9AD6; --plan-bg:#6E9AD618;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);
+  line-height:1.62;font-size:16.5px;-webkit-font-smoothing:antialiased}
+.wrap{max-width:880px;margin:0 auto;padding:0 24px 96px}
+
+header.masthead{position:relative;overflow:hidden;border-bottom:1px solid var(--line)}
+header.masthead .grid-bg{position:absolute;inset:0;pointer-events:none;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:26px 26px;mask-image:linear-gradient(180deg,#000,transparent 92%);
+  -webkit-mask-image:linear-gradient(180deg,#000,transparent 92%)}
+header.masthead .inner{position:relative;max-width:880px;margin:0 auto;padding:52px 24px 34px}
+.eyebrow{font-family:var(--mono);font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--accent);margin:0 0 16px;display:flex;align-items:center;gap:10px}
+.eyebrow::before{content:"";width:26px;height:1px;background:var(--accent)}
+h1{font-family:var(--serif);font-weight:600;letter-spacing:-.015em;
+  font-size:clamp(29px,5.2vw,44px);line-height:1.07;margin:0;text-wrap:balance}
+.dek{font-family:var(--serif);font-style:italic;color:var(--ink-soft);
+  font-size:clamp(16px,2.3vw,19px);max-width:60ch;margin:15px 0 0;line-height:1.5}
+.meta{display:flex;flex-wrap:wrap;gap:13px 26px;margin-top:26px;padding-top:20px;border-top:1px solid var(--line-soft)}
+.meta b{display:block;font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:3px}
+.meta span{font-size:14px;color:var(--ink);font-weight:500}
+
+section{padding-top:48px;scroll-margin-top:18px}
+.sec-label{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+h2{font-family:var(--serif);font-weight:600;letter-spacing:-.01em;font-size:clamp(21px,3.2vw,28px);line-height:1.14;margin:0 0 8px;text-wrap:balance}
+.lede{color:var(--ink-soft);margin:0 0 22px;max-width:66ch;font-size:15.5px}
+p{margin:0 0 14px}
+strong{font-weight:650;color:var(--ink)}
+em.term{font-style:normal;font-family:var(--mono);font-size:.9em;color:var(--accent);background:var(--accent-soft);padding:1px 6px;border-radius:5px}
+a{color:var(--accent);text-decoration:none;border-bottom:1px solid var(--accent-soft)}
+a:hover{border-bottom-color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:2px}
+
+.card{background:var(--surface);border:1px solid var(--line);border-radius:11px;padding:20px 22px}
+.card h3{font-family:var(--serif);font-size:18px;font-weight:600;margin:0 0 6px;letter-spacing:-.01em}
+.card p:last-child{margin-bottom:0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid3{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:640px){.grid2,.grid3{grid-template-columns:1fr}}
+
+.analogy{border-left:3px solid var(--amber);background:var(--amber-bg);border-radius:0 11px 11px 0;padding:14px 18px;margin:0 0 22px}
+.analogy p{margin:0;font-size:15px}
+.analogy b{color:var(--amber)}
+
+/* diagram */
+.diagram{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:24px 20px;margin:6px 0 10px}
+.dg-row{display:flex;align-items:stretch;justify-content:center;gap:12px;flex-wrap:wrap}
+.dg-col{display:flex;flex-direction:column;gap:8px;flex:1;min-width:150px;max-width:230px}
+.node{border:1px solid var(--line);border-radius:9px;padding:10px 12px;background:var(--paper);text-align:center}
+.node .t{font-weight:650;font-size:14px}
+.node .s{font-size:11.5px;color:var(--muted);margin-top:2px;line-height:1.3}
+.node.people .t{color:var(--plan)}
+.brain{border:1.5px solid var(--accent);background:var(--accent-soft);border-radius:11px;padding:16px 18px;text-align:center;max-width:340px;margin:0 auto}
+.brain .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin-bottom:4px}
+.brain .t{font-family:var(--serif);font-size:20px;font-weight:600}
+.brain .s{font-size:12px;color:var(--ink-soft);margin-top:5px}
+.brain .chips{display:flex;gap:6px;justify-content:center;margin-top:9px;flex-wrap:wrap}
+.chip{font-family:var(--mono);font-size:10.5px;border:1px solid var(--line);border-radius:99px;padding:2px 9px;color:var(--ink-soft);background:var(--surface)}
+.dg-arrow{display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:20px;padding:6px 0}
+.dg-cap{font-family:var(--mono);font-size:11px;color:var(--muted);text-align:center;letter-spacing:.05em;margin-top:6px}
+.roles3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:16px}
+@media (max-width:640px){.roles3{grid-template-columns:1fr}}
+.role{border:1px solid var(--line);border-radius:9px;padding:12px 14px;background:var(--paper)}
+.role .h{font-weight:650;font-size:13.5px}
+.role .h .ic{color:var(--accent)}
+.role p{font-size:12.5px;color:var(--muted);margin:3px 0 0;line-height:1.35}
+
+/* aulas */
+.aulas{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:680px){.aulas{grid-template-columns:1fr}}
+.aula{background:var(--surface);border:1px solid var(--line);border-radius:9px;padding:13px 15px;display:grid;grid-template-columns:34px 1fr;gap:11px;align-items:start}
+.aula .n{font-family:var(--mono);font-size:12px;font-weight:700;color:var(--accent);background:var(--accent-soft);border-radius:6px;padding:3px 0;text-align:center}
+.aula .t{font-weight:650;font-size:14.5px;line-height:1.25;margin-bottom:2px}
+.aula .p{font-size:13px;color:var(--ink-soft);line-height:1.4}
+
+/* accordion */
+.acc{display:grid;gap:10px}
+.acc details{background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.acc details[open]{border-color:var(--accent)}
+.acc summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px;padding:14px 18px}
+.acc summary::-webkit-details-marker{display:none}
+.acc summary .mk{color:var(--muted);transition:transform .18s;font-size:11px;flex:0 0 auto}
+.acc details[open] summary .mk{transform:rotate(90deg);color:var(--accent)}
+.chip2{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--amber);background:var(--amber-bg);padding:3px 9px;border-radius:6px;white-space:nowrap;flex:0 0 auto}
+.acc summary .desc{color:var(--ink-soft);font-size:14.5px}
+.acc .body{padding:4px 18px 18px 46px;border-top:1px solid var(--line-soft)}
+.acc .body p:first-child{margin-top:12px}
+.subdef{margin:0}
+.subdef .row{padding:9px 0;border-top:1px solid var(--line-soft);display:grid;grid-template-columns:150px 1fr;gap:14px}
+.subdef .row:first-child{border-top:0}
+.subdef dt{font-weight:650;font-size:14px;font-family:var(--mono);color:var(--accent)}
+.subdef dd{margin:0;font-size:14px;color:var(--ink-soft);line-height:1.45}
+@media (max-width:520px){.subdef .row{grid-template-columns:1fr;gap:2px}}
+
+.mini-label{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:15px 0 6px}
+.prompt{font-family:var(--mono);font-size:12.5px;background:var(--paper);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:8px;padding:11px 14px;color:var(--ink-soft);white-space:pre-wrap;margin:0}
+.flow{margin:6px 0 0;padding-left:20px}
+.flow li{margin:3px 0;font-size:14px;color:var(--ink-soft)}
+.tags{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0 0}
+.tag{font-size:12.5px;background:var(--accent-soft);color:var(--accent);border-radius:6px;padding:3px 9px;font-family:var(--mono)}
+.alert{background:var(--amber-bg);border-left:3px solid var(--amber);border-radius:8px;padding:12px 15px;font-size:13.5px;margin:6px 0 0}
+.alert b{display:block;margin-bottom:6px;color:var(--amber);font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+.alert ul{margin:0;padding-left:18px}
+.alert li{margin:3px 0}
+.when{font-size:13.5px;color:var(--muted);margin:12px 0 0}
+
+/* frentes */
+.frentes{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:640px){.frentes{grid-template-columns:1fr}}
+.frente{background:var(--surface);border:1px solid var(--line);border-radius:11px;padding:16px 18px}
+.frente .fn{font-family:var(--mono);font-size:11px;color:var(--accent);letter-spacing:.06em}
+.frente h3{font-family:var(--serif);font-size:17px;margin:2px 0 8px;font-weight:600}
+.frente p{font-size:13.5px;color:var(--ink-soft);margin:0}
+
+/* table */
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:11px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;min-width:520px;font-size:14.5px}
+th,td{text-align:left;padding:12px 16px;border-top:1px solid var(--line-soft);vertical-align:top}
+thead th{border-top:0;font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:600;background:var(--paper)}
+td .who{font-family:var(--mono);font-size:12.5px;color:var(--accent);font-weight:600;white-space:nowrap}
+
+.callout{border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:0 11px 11px 0;padding:15px 19px;margin:16px 0 0}
+.callout p{margin:0;font-size:14.5px}
+
+footer{margin-top:56px;padding-top:22px;border-top:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+footer .mono{font-family:var(--mono);font-size:11px;letter-spacing:.04em}
+footer p{margin:0 0 8px}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto;transition:none}}
+</style>
+
+<header class="masthead">
+  <div class="grid-bg" aria-hidden="true"></div>
+  <div class="inner">
+    <p class="eyebrow">Guia de acompanhamento</p>
+    <h1>Construindo meu primeiro agente</h1>
+    <p class="dek">O que o curso ensina e, na prática, para que serve cada peça. É a base do que estamos montando na Road: um agente de IA de verdade, o Hermes, com um “Segundo Cérebro” que a empresa inteira pode consultar.</p>
+    <div class="meta">
+      <div><b>Curso</b><span>Pixel Educação · Bruno Okamoto</span></div>
+      <div><b>Formato</b><span>13 aulas + intro e bônus · ~4h28</span></div>
+      <div><b>Agente</b><span>Hermes (versão gerenciada, sem terminal)</span></div>
+      <div><b>Leitura</b><span>~8 min</span></div>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <section id="oque">
+    <p class="sec-label">Comece por aqui</p>
+    <h2>O que é o curso, em uma frase</h2>
+    <p class="lede">Um passo a passo para qualquer pessoa (sem ser técnica) montar do zero um agente de IA que trabalha por você: recebe tarefas por chat, executa sozinho e lembra de tudo.</p>
+    <div class="analogy">
+      <p><b>Analogia:</b> pense em <strong>contratar e treinar um assistente</strong> que nunca dorme, nunca esquece nada e trabalha em vários assuntos ao mesmo tempo. O curso ensina a “contratar” (instalar), “dar crachá e contexto” (identidade), “ensinar os processos” (skills) e combinar o que ele pode fazer sozinho (autonomia e segurança). Esse assistente é o <strong>Hermes</strong>.</p>
+    </div>
+    <p style="font-size:14.5px;color:var(--muted);margin:0">Observação de leitura: abaixo não explicamos “o que acontece na aula”, e sim <strong>para que serve</strong> o que se aprende nela. Quem quiser se aprofundar tem o material completo de cada aula à parte.</p>
+  </section>
+
+  <section id="cerebro">
+    <p class="sec-label">O conceito central</p>
+    <h2>O que é o “Segundo Cérebro”</h2>
+    <p class="lede">A forma mais simples de entender o agente é separar três papéis: como ele fala, como ele lê e age, e onde ele guarda o que aprende.</p>
+    <div class="roles3">
+      <div class="role"><div class="h"><span class="ic">◐</span> Boca e ouvidos</div><p>O chat (WhatsApp, Telegram, Discord): como ele conversa com as pessoas.</p></div>
+      <div class="role"><div class="h"><span class="ic">◉</span> Olhos e mãos</div><p>As ferramentas que acessa (Podio (ou similar), Freepik, Postagrain, Google Workspace, Dashboards, CRM): como ele lê a empresa e age.</p></div>
+      <div class="role"><div class="h"><span class="ic">◈</span> Memória</div><p>O Segundo Cérebro: onde o que ele aprende fica guardado para sempre.</p></div>
+    </div>
+    <div class="grid2" style="margin:16px 0">
+      <div class="card">
+        <h3>Onde a memória fica, e por quê</h3>
+        <p>Num repositório no <strong>GitHub</strong>, em <strong>texto simples (Markdown)</strong>. Texto puro fica <strong>versionado</strong> (histórico de tudo) e pode ser lido por <strong>qualquer</strong> IA: Claude, ChatGPT, Hermes. Se amanhã surgir uma IA melhor, trocamos o “motor” e o conhecimento continua.</p>
+      </div>
+      <div class="card">
+        <h3>Como se organiza</h3>
+        <p>Não são vários cérebros soltos, e sim <strong>um repositório único</strong> dividido por <em class="term">MAPAs</em> (mapa da Road, mapa pessoal, um mapa por cliente). Cada mapa guarda memória, instruções e histórico. Rotinas automáticas sobem o que foi conversado <strong>a cada 30 minutos</strong>.</p>
+      </div>
+    </div>
+
+    <div class="diagram" role="img" aria-label="Agentes pessoais dos diretores alimentam o Segundo Cérebro no GitHub, do qual nasce o agente corporativo que coordena rotinas e agentes por área.">
+      <div class="dg-row">
+        <div class="dg-col">
+          <div class="node people"><div class="t">Agente pessoal</div><div class="s">1 por diretor (pessoal + Road)</div></div>
+          <div class="node people"><div class="t">Agente pessoal</div><div class="s">herda o mesmo método</div></div>
+          <div class="node people"><div class="t">Agente pessoal</div><div class="s">…</div></div>
+        </div>
+        <div class="dg-arrow" aria-hidden="true">→</div>
+        <div class="dg-col" style="justify-content:center;max-width:360px">
+          <div class="brain">
+            <div class="k">Segundo Cérebro</div>
+            <div class="t">GitHub · Markdown</div>
+            <div class="s">Contexto de todos, sincronizado em tempo real</div>
+            <div class="chips"><span class="chip">Claude</span><span class="chip">Hermes</span><span class="chip">ChatGPT</span></div>
+          </div>
+        </div>
+        <div class="dg-arrow" aria-hidden="true">→</div>
+        <div class="dg-col" style="justify-content:center">
+          <div class="node"><div class="t">Agente corporativo</div><div class="s">o “orquestrador” da Road</div></div>
+          <div class="node"><div class="t">Rotinas e agentes por área</div><div class="s">financeiro, performance, operação…</div></div>
+        </div>
+      </div>
+      <p class="dg-cap">Cada líder tem seu agente. Todos escrevem no mesmo cérebro. Dele nasce o agente da empresa, que coordena as rotinas por área.</p>
+    </div>
+    <p style="font-size:13.5px;color:var(--muted);margin:0">É assim que Bruno desenha o modelo nas aulas: cada líder com seu agente, todos alimentando um cérebro comum, e a empresa ganhando um agente central que enxerga o todo.</p>
+  </section>
+
+  <section id="aulas">
+    <p class="sec-label">O caminho</p>
+    <h2>As aulas, e para que serve cada uma</h2>
+    <p class="lede">Da instalação até o agente coordenando outros agentes. São <strong>13 aulas</strong>; cada uma adiciona uma capacidade concreta ao Hermes.</p>
+    <div class="aulas">
+      <div class="aula"><div class="n">01</div><div><div class="t">Ativando o Hermes (setup)</div><div class="p">Sair de “comprei o curso” para “tenho um agente respondendo no meu celular”: ativar o Hermes na nuvem e conectar ao Telegram. Zero código.</div></div></div>
+      <div class="aula"><div class="n">02</div><div><div class="t">Acesso e troubleshooting</div><div class="p">Perder o medo do terminal (o “cockpit” do agente): dominar uns 10 comandos, ligar a autonomia e criar um health check semanal automático.</div></div></div>
+      <div class="aula"><div class="n">03</div><div><div class="t">Instalando o Starter Kit</div><div class="p">Instalar o kit de uma vez: você joga o zip no agente e ele executa a checklist sozinho, avisando a cada item concluído.</div></div></div>
+      <div class="aula"><div class="n">04</div><div><div class="t">Grupos e tópicos no chat</div><div class="p">Organizar o Telegram como “casa” do agente: um contexto por tópico e a equipe respondendo só quando o menciona.</div></div></div>
+      <div class="aula"><div class="n">05</div><div><div class="t">Identidade (SOUL, USER, AGENTS)</div><div class="p">Configurar quem o agente é, seu papel e o organograma, para ele agir como um <strong>“funcionário” que te conhece</strong>, não um ChatGPT genérico.</div></div></div>
+      <div class="aula"><div class="n">06</div><div><div class="t">Organizando o workspace</div><div class="p">Estruturar onde o agente “pensa” e guarda o contexto de trabalho, a base para memória e skills funcionarem bem.</div></div></div>
+      <div class="aula"><div class="n">07</div><div><div class="t">Boas práticas de memória</div><div class="p">Ensinar o agente a registrar e recuperar o que importa (a “Revisão do Dia”), para lembrar sem você precisar repetir tudo.</div></div></div>
+      <div class="aula"><div class="n">08</div><div><div class="t">Tudo sobre skills</div><div class="p">Sair de “prompt que se repete” para “processo que o agente executa sozinho”: usar skills prontas e criar a sua em 1 comando.</div></div></div>
+      <div class="aula"><div class="n">09</div><div><div class="t">Autonomia: crons e heartbeats</div><div class="p">Fazer o agente <strong>“trabalhar enquanto você dorme”</strong>: rotinas por comando natural e proatividade, ele decide quando agir.</div></div></div>
+      <div class="aula"><div class="n">10</div><div><div class="t">Segurança e APIs</div><div class="p">Conectar ferramentas sem “abrir uma bomba”: segredos em cofre, acesso mínimo, defesa contra golpes e recovery em menos de 5 min.</div></div></div>
+      <div class="aula"><div class="n">11</div><div><div class="t">Conectando outros canais</div><div class="p">Levar o agente para onde você já trabalha (Slack, Discord, Teams e mais de 20) com um único comando.</div></div></div>
+      <div class="aula"><div class="n">12</div><div><div class="t">Integrações de produtividade</div><div class="p">Fazer o agente operar sobre a sua vida real: Notion, GitHub, Agenda, Gmail, Drive, CRM, e até navegar em sistemas sem API.</div></div></div>
+      <div class="aula"><div class="n">13</div><div><div class="t">Multiagentes e subagentes</div><div class="p">Decidir entre “um agente ou vários” e orquestrar especialistas em paralelo quando a tarefa exige.</div></div></div>
+    </div>
+    <p style="font-size:12.5px;color:var(--muted);margin:14px 0 0">Além destas, há uma aula <strong>0</strong> introdutória (escolha de stack e custos) e um track <strong>bônus</strong> (servidor próprio); algumas aulas têm subaulas (2.1, 10.1 a 10.4, 13.1 a 13.4), por isso a contagem às vezes aparece como uns 16 materiais.</p>
+  </section>
+
+  <section id="glossario">
+    <p class="sec-label">Para não travar na leitura</p>
+    <h2>Glossário por tema</h2>
+    <p class="lede">Clique em cada tema para abrir os termos. Em linguagem do dia a dia.</p>
+    <div class="acc">
+      <details>
+        <summary><span class="mk">▸</span><span class="chip2">Identidade do agente</span><span class="desc">os arquivos que definem quem ele é</span></summary>
+        <div class="body">
+          <dl class="subdef">
+            <div class="row"><dt>SOUL</dt><dd>A personalidade e o tom de voz: como o agente fala e se comporta.</dd></div>
+            <div class="row"><dt>IDENTITY</dt><dd>O papel e o cargo do agente dentro da operação (o que ele é e do que cuida).</dd></div>
+            <div class="row"><dt>AGENTS</dt><dd>O organograma: com quais pessoas e outros agentes ele se relaciona.</dd></div>
+            <div class="row"><dt>USER</dt><dd>Quem é você: seus dados, papel, preferências e contexto pessoal.</dd></div>
+          </dl>
+        </div>
+      </details>
+      <details>
+        <summary><span class="mk">▸</span><span class="chip2">Memória e cérebro</span><span class="desc">onde o contexto vive e como não se perde</span></summary>
+        <div class="body">
+          <dl class="subdef">
+            <div class="row"><dt>Segundo Cérebro</dt><dd>Repositório no GitHub onde o agente guarda memória, contexto e histórico.</dd></div>
+            <div class="row"><dt>MAPA / Mapa</dt><dd>Classificação por tema ou cliente dentro do cérebro único.</dd></div>
+            <div class="row"><dt>Memória</dt><dd>O que fica salvo no cérebro (permanente).</dd></div>
+            <div class="row"><dt>Contexto</dt><dd>A conversa atual, o que o agente tem “na cabeça” agora.</dd></div>
+            <div class="row"><dt>RAM</dt><dd>A “força” da máquina na nuvem onde ele roda; se enche, ele trava.</dd></div>
+          </dl>
+        </div>
+      </details>
+      <details>
+        <summary><span class="mk">▸</span><span class="chip2">Automação</span><span class="desc">o que o agente executa sem você pedir de novo</span></summary>
+        <div class="body">
+          <dl class="subdef">
+            <div class="row"><dt>Skill</dt><dd>Rotina reutilizável, o “jeito certo de fazer” uma entrega. Tarefa que se repete 3+ vezes vira skill.</dd></div>
+            <div class="row"><dt>Cron</dt><dd>Rotina em horário fixo (ex.: toda segunda às 8h, todo dia 1º do mês).</dd></div>
+            <div class="row"><dt>Heartbeat</dt><dd>Vigia algo e só avisa quando há mudança, risco, atraso ou prazo novo.</dd></div>
+            <div class="row"><dt>Pulso</dt><dd>O resumo recorrente que o agente entrega num canal (ex.: pulso diário de performance às 8h30).</dd></div>
+          </dl>
+        </div>
+      </details>
+      <details>
+        <summary><span class="mk">▸</span><span class="chip2">Ferramentas</span><span class="desc">como o agente lê e age no mundo real</span></summary>
+        <div class="body">
+          <dl class="subdef">
+            <div class="row"><dt>MCP / Integração</dt><dd>O “encaixe” que conecta o agente a uma ferramenta (Drive, planilhas, dashboards, CRM).</dd></div>
+            <div class="row"><dt>VPS</dt><dd>Servidor na nuvem (Hostinger) onde o agente roda 24 horas por dia.</dd></div>
+          </dl>
+        </div>
+      </details>
+      <details>
+        <summary><span class="mk">▸</span><span class="chip2">Multi-agente</span><span class="desc">quando 1 agente não basta mais</span></summary>
+        <div class="body">
+          <dl class="subdef">
+            <div class="row"><dt>Agente</dt><dd>Coordena, entende o contexto, chama ferramentas e organiza o fluxo.</dd></div>
+            <div class="row"><dt>Subagente</dt><dd>Especialista temporário que ajuda numa etapa específica e devolve o resultado.</dd></div>
+            <div class="row"><dt>Orquestrador</dt><dd>O cérebro técnico “gestor” que organiza e cria os demais agentes (poucos têm acesso).</dd></div>
+          </dl>
+        </div>
+      </details>
+      <details>
+        <summary><span class="mk">▸</span><span class="chip2">Hermes</span><span class="desc">o nome do nosso agente (a ferramenta usada nas aulas)</span></summary>
+        <div class="body">
+          <dl class="subdef">
+            <div class="row"><dt>Hermes</dt><dd>O agente/cérebro pessoal, conectado a uma IA (Claude/ChatGPT) e ao seu chat. É a ferramenta que instalamos e treinamos ao longo do curso.</dd></div>
+          </dl>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <section id="entrega">
+    <p class="sec-label">Da teoria à prática</p>
+    <h2>Como isso vira entrega na Road</h2>
+    <p class="lede">Regra de ouro: começar simples e só criar coisa nova quando o uso comprovar a necessidade. A maioria das entregas <strong>não</strong> precisa de um agente próprio.</p>
+    <div class="tablewrap" style="margin-bottom:14px">
+      <table>
+        <thead><tr><th>Peça</th><th>Serve para quê</th></tr></thead>
+        <tbody>
+          <tr><td class="who">Agente</td><td>Coordena, entende contexto, chama ferramentas e organiza o fluxo.</td></tr>
+          <tr><td class="who">Skill</td><td>Define o jeito certo de fazer uma entrega.</td></tr>
+          <tr><td class="who">Subagente</td><td>Ajuda numa etapa específica da entrega.</td></tr>
+          <tr><td class="who">Cron / heartbeat</td><td>Acompanha prazo, rotina, pendência e erro recorrente.</td></tr>
+          <tr><td class="who">Humano</td><td>Aprova, cria a peça final, publica, decide e responde pelo cliente.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card">
+      <h3>Para entregáveis de cliente</h3>
+      <p>Não se usa “um agente por entregável”. Arte, vídeo, carrossel, legenda, relatório, planejamento e régua de CRM são, principalmente, <strong>Skills</strong>, apoiadas por <strong>subagentes</strong> em etapas específicas, e sempre com um <strong>humano</strong> aprovando e publicando. Não são agentes separados.</p>
+    </div>
+  </section>
+
+  <section id="chegar">
+    <p class="sec-label">Onde vamos chegar</p>
+    <h2>O que o Hermes vai fazer pela Road</h2>
+    <p class="lede">Quatro frentes de ganho, com exemplos concretos logo abaixo.</p>
+    <div class="frentes" style="margin-bottom:24px">
+      <div class="frente"><div class="fn">01 · SKILLS</div><h3>Produção com padrão</h3><p>Entregas recorrentes no mesmo padrão: arte, conteúdo, CRM, relatórios, planejamento, vídeos e campanhas.</p></div>
+      <div class="frente"><div class="fn">02 · CÉREBRO</div><h3>Continuidade de contexto</h3><p>Quando troca analista, líder ou squad, o Hermes responde: quem é o cliente, o histórico, o que já deu certo, o que evitar, o tom, onde estão os arquivos e quais decisões importam.</p></div>
+      <div class="frente"><div class="fn">03 · CRONS</div><h3>Gestão por alertas</h3><p>Avisa cliente em risco, prazo vencendo, falta de dono, inconsistência de dados, ferramenta vencendo, relatório pendente e alocação problemática.</p></div>
+      <div class="frente"><div class="fn">04 · SUBAGENTES</div><h3>Especialistas sob demanda</h3><p>Chama apoios específicos: revisão de contrato, auditoria de dashboard, governança de ferramentas, revisão de copy, checagem de design, análise financeira ou de pessoas e relatório executivo.</p></div>
+    </div>
+
+    <h3 style="font-family:var(--serif);font-size:19px;margin:0 0 4px">Exemplos com skills</h3>
+    <p style="font-size:14px;color:var(--muted);margin:0 0 12px">Entregas recorrentes que o agente prepara para um humano finalizar e aprovar.</p>
+    <div class="acc" style="margin-bottom:24px">
+      <details>
+        <summary><span class="mk">▸</span><span class="chip2">skill · arte estática</span><span class="desc">Design</span></summary>
+        <div class="body">
+          <div class="mini-label">Pedido do designer</div>
+          <p class="prompt">Hermes, preciso criar uma arte estática para o cliente X. Me dá contexto, cuidados de marca e checklist de revisão.</p>
+          <div class="mini-label">O Hermes faz</div>
+          <ol class="flow"><li>Consulta o contexto do cliente.</li><li>Busca tom visual, histórico e referências.</li><li>Aplica uma skill de arte estática.</li><li>Chama um subagente <span class="tag" style="display:inline">design-checker</span> se necessário.</li><li>Entrega um checklist prático.</li></ol>
+          <div class="mini-label">Entrega esperada</div>
+          <ul class="flow"><li>objetivo da peça;</li><li>cuidados de marca;</li><li>assets ou referências;</li><li>formato e canal;</li><li>erros comuns a evitar;</li><li>checklist antes de enviar para aprovação.</li></ul>
+        </div>
+      </details>
+      <details>
+        <summary><span class="mk">▸</span><span class="chip2">skill · planejamento</span><span class="desc">Conteúdo, 30 posts</span></summary>
+        <div class="body">
+          <div class="mini-label">Pedido do analista de conteúdo</div>
+          <p class="prompt">Hermes, preciso montar um planejamento de 30 posts para o cliente X no próximo mês.</p>
+          <div class="mini-label">O Hermes faz</div>
+          <ol class="flow"><li>Consulta o contexto do cliente.</li><li>Puxa histórico, campanhas anteriores e tom de voz.</li><li>Aplica uma skill de planejamento mensal de conteúdo.</li><li>Estrutura o calendário com temas e objetivos.</li><li>Sinaliza dúvidas para validação humana.</li></ol>
+          <div class="mini-label">Entrega esperada</div>
+          <ul class="flow"><li>30 ideias de posts;</li><li>pilar editorial de cada post;</li><li>formato sugerido;</li><li>objetivo de cada conteúdo;</li><li>CTA;</li><li>pontos que precisam de aprovação do líder ou head.</li></ul>
+        </div>
+      </details>
+      <details>
+        <summary><span class="mk">▸</span><span class="chip2">skill · régua de CRM</span><span class="desc">CRM, nutrição de leads</span></summary>
+        <div class="body">
+          <div class="mini-label">Pedido do analista ou head de CRM</div>
+          <p class="prompt">Hermes, monta uma régua de nutrição para leads do cliente X.</p>
+          <div class="mini-label">O Hermes faz</div>
+          <ol class="flow"><li>Consulta o contexto do cliente.</li><li>Aplica uma skill de régua de CRM.</li><li>Estrutura segmentos, gatilhos e mensagens.</li><li>Chama <span class="tag" style="display:inline">copy-reviewer</span> se necessário.</li><li>Entrega o fluxo base para revisão.</li></ol>
+          <div class="mini-label">Entrega esperada</div>
+          <ul class="flow"><li>objetivo da régua;</li><li>públicos e segmentos;</li><li>gatilhos;</li><li>sequência de mensagens;</li><li>canais;</li><li>textos base;</li><li>métricas de sucesso.</li></ul>
+        </div>
+      </details>
+    </div>
+
+    <h3 style="font-family:var(--serif);font-size:19px;margin:0 0 4px">Exemplos com crons</h3>
+    <p style="font-size:14px;color:var(--muted);margin:0 0 12px">Rotina automática. O agente não decide sozinho: ele lembra, checa, aponta risco e avisa.</p>
+    <div class="acc" style="margin-bottom:24px">
+      <details>
+        <summary><span class="mk">▸</span><span class="chip2">heartbeat-financeiro-semanal</span><span class="desc">Financeiro</span></summary>
+        <div class="body">
+          <p class="when">Toda segunda-feira, o Hermes checa dados financeiros e envia um resumo.</p>
+          <div class="alert"><b>Financeiro semanal</b><ul><li>3 clientes com pagamento pendente.</li><li>2 custos recorrentes aumentaram vs mês anterior.</li><li>1 ferramenta aparece como ativa, mas sem dono definido.</li><li>Margem de 2 clientes caiu abaixo do esperado.</li></ul></div>
+        </div>
+      </details>
+      <details>
+        <summary><span class="mk">▸</span><span class="chip2">heartbeat-pessoas-alocacao</span><span class="desc">Pessoas, RH e alocação</span></summary>
+        <div class="body">
+          <p class="when">Toda semana, o Hermes cruza base de pessoas, descanso, admissões, desligamentos e alocação.</p>
+          <div class="alert"><b>Pessoas e alocação</b><ul><li>1 analista aparece alocado em cliente, mas está de descanso na próxima semana.</li><li>2 clientes estão sem responsável secundário.</li><li>1 nova contratação ainda não aparece na base de squad.</li><li>1 pessoa desligada ainda consta em uma rotina operacional.</li></ul></div>
+        </div>
+      </details>
+      <details>
+        <summary><span class="mk">▸</span><span class="chip2">heartbeat-clientes-risco</span><span class="desc">Acompanhamento de cliente, CS</span></summary>
+        <div class="body">
+          <p class="when">Toda semana, o Hermes verifica sinais de risco em clientes.</p>
+          <div class="alert"><b>Risco de clientes</b><ul><li>Cliente A está há 12 dias sem atualização registrada.</li><li>Cliente B teve 3 feedbacks negativos no último mês.</li><li>Cliente C tem entrega crítica sem dono definido.</li><li>Cliente D está próximo da reunião mensal e ainda não tem pauta consolidada.</li></ul></div>
+        </div>
+      </details>
+    </div>
+
+    <h3 style="font-family:var(--serif);font-size:19px;margin:0 0 4px">Exemplos com subagentes</h3>
+    <p style="font-size:14px;color:var(--muted);margin:0 0 12px">Especialistas temporários que o Hermes aciona para uma etapa e devolvem o resultado para validação.</p>
+    <div class="acc" style="margin-bottom:8px">
+      <details>
+        <summary><span class="mk">▸</span><span class="chip2">ooh-planner</span><span class="desc">Mídia OOH</span></summary>
+        <div class="body">
+          <p class="when">Quando há demanda de mídia exterior: painel, mobiliário urbano, aeroporto, shopping, DOOH ou plano de pontos.</p>
+          <div class="mini-label">Pedido exemplo</div>
+          <p class="prompt">Hermes, preciso estruturar uma proposta de OOH para o cliente X com foco em awareness na cidade Y.</p>
+          <div class="mini-label">O que faz</div>
+          <ol class="flow"><li>Entende o objetivo da campanha.</li><li>Organiza um briefing mínimo.</li><li>Lista formatos possíveis.</li><li>Checa praça, período, público e cobertura.</li><li>Estrutura o plano inicial de mídia.</li><li>Aponta dúvidas para Caio ou responsável validar.</li></ol>
+          <div class="mini-label">Entrega esperada</div>
+          <ul class="flow"><li>objetivo da campanha;</li><li>praça e cidade;</li><li>período sugerido;</li><li>formatos possíveis;</li><li>pontos de atenção por formato;</li><li>checklist de materiais necessários;</li><li>riscos de prazo de produção;</li><li>perguntas para validação com OOH.</li></ul>
+        </div>
+      </details>
+      <details>
+        <summary><span class="mk">▸</span><span class="chip2">commercial-proposal-helper</span><span class="desc">Comercial</span></summary>
+        <div class="body">
+          <p class="when">Quando há proposta comercial, lead novo, reunião de diagnóstico, follow-up, revisão de escopo ou preparação para negociação.</p>
+          <div class="mini-label">Pedido exemplo</div>
+          <p class="prompt">Hermes, me ajuda a preparar uma proposta comercial para o lead X com base nessa reunião e nesse briefing.</p>
+          <div class="mini-label">O que faz</div>
+          <ol class="flow"><li>Resume dores e objetivos do lead.</li><li>Organiza o escopo sugerido.</li><li>Identifica oportunidades de cross-sell.</li><li>Aponta riscos comerciais.</li><li>Sugere perguntas antes de precificar.</li><li>Estrutura o follow-up pós-reunião.</li></ol>
+          <div class="mini-label">Entrega esperada</div>
+          <ul class="flow"><li>resumo do lead;</li><li>dor principal;</li><li>oportunidade percebida;</li><li>escopo sugerido;</li><li>serviços envolvidos;</li><li>dúvidas antes da proposta;</li><li>riscos de desalinhamento;</li><li>próximo follow-up sugerido.</li></ul>
+        </div>
+      </details>
+      <details>
+        <summary><span class="mk">▸</span><span class="chip2">performance-media-planner</span><span class="desc">Performance e mídia</span></summary>
+        <div class="body">
+          <p class="when">Quando há planejamento de mídia, revisão de campanha, diagnóstico de performance, distribuição de verba, análise de criativos ou plano de ação.</p>
+          <div class="mini-label">Pedido exemplo</div>
+          <p class="prompt">Hermes, analisa essa campanha do cliente X e me sugere prioridades para melhorar performance no próximo mês.</p>
+          <div class="mini-label">O que faz</div>
+          <ol class="flow"><li>Organiza o objetivo da campanha.</li><li>Separa canais e verba.</li><li>Analisa as principais métricas.</li><li>Identifica gargalos.</li><li>Cruza mídia, criativo e landing page.</li><li>Sugere próximos testes.</li></ol>
+          <div class="mini-label">Entrega esperada</div>
+          <ul class="flow"><li>objetivo de mídia;</li><li>canais ativos;</li><li>verba por canal;</li><li>principais métricas;</li><li>gargalos prováveis;</li><li>hipóteses de melhoria;</li><li>testes sugeridos;</li><li>próximos passos para Darlan e time validar.</li></ul>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <section id="papeis">
+    <p class="sec-label">Governança</p>
+    <h2>Uso prático por papel</h2>
+    <p class="lede">Quem usa, quem propõe melhoria e quem aprova.</p>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Perfil</th><th>Uso no dia a dia</th><th>Poder de mudança</th></tr></thead>
+        <tbody>
+          <tr><td class="who">Analista</td><td>Consulta contexto, usa skills, pede briefing, gera a primeira versão.</td><td>Sinaliza erro ou exemplo bom.</td></tr>
+          <tr><td class="who">Líder de squad</td><td>Acompanha clientes, prazos, riscos e handoffs.</td><td>Propõe ajuste de fluxo ou squad.</td></tr>
+          <tr><td class="who">Head especialista</td><td>Define o padrão da área e os critérios de qualidade.</td><td>Valida ou propõe melhoria de skill.</td></tr>
+          <tr><td class="who">André</td><td>Dono operacional do agente Operações e Clientes.</td><td>Aprova processos operacionais.</td></tr>
+          <tr><td class="who">Vinicius</td><td>Dono do sistema e da arquitetura.</td><td>Aprova mudança estrutural e skills críticas.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="callout">
+      <p><strong>Por onde começamos:</strong> 1 agente corporativo (o “Roadzinho Executivo”), mais subagentes e rotinas. Só criar agentes permanentes por área quando houver uso recorrente e um dono claro, no máximo 3 no médio prazo (Executivo, Dados e Controle, Operações e Clientes). Primeiro o agente <strong>enxerga</strong> a empresa, depois <strong>automatiza</strong> uma área, por fim <strong>orquestra</strong> tudo.</p>
+    </div>
+  </section>
+
+  <footer>
+    <p><span class="mono">SOBRE ESTE GUIA</span>. Material de acompanhamento sobre o curso “Construindo meu primeiro agente” (Pixel Educação / Bruno Okamoto) e sua aplicação na Road. Toda menção à ferramenta usada em aula foi padronizada como <strong>Hermes</strong>.</p>
+    <p><span class="mono">FONTES</span>. Mapa e slides do curso no Drive da Pixel; relatório técnico do setup Hermes/Road; reunião de implementação; proposta de arquitetura “Agentecia Road”. As 13 aulas e seus títulos vêm dos slides de cada aula (10 verbatim; aulas 6, 7 e 13 inferidas do título).</p>
+  </footer>
+
+</div>
